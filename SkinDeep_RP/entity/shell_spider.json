@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "skindeep:shell_spider",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/spider/spider"
+      },
+      "geometry": {
+        "default": "geometry.spider"
+      },
+      "animations": {
+        "bob": "anim.skindeep.bob"
+      },
+      "render_controllers": [
+        "controller.render.skindeep_default"
+      ],
+      "spawn_egg": {
+        "base_color": "#8a6ee6",
+        "overlay_color": "#d8c8ff"
+      },
+      "scripts": {
+        "animate": [
+          "bob"
+        ]
+      }
+    }
+  }
+}

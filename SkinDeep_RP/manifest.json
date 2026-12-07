@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Skin Deep \u2014 Bedrock Reconstruction (Resources)",
+    "description": "Resources for the Skin Deep Bedrock reconstruction: voxel swarm shells, cube, slime blob, block disguise variants, water puddle, voxel boat, angel wings and mob shells.",
+    "uuid": "016f3f5c-c390-4165-9133-8151cc791980",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "8d6f46d2-14ff-44ce-827d-fb46477accdb",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

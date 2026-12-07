@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "skindeep_resources",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "skindeep_power_core": {
+      "textures": "textures/items/skindeep_power_core"
+    }
+  }
+}

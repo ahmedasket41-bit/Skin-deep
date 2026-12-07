@@ -1,0 +1,31 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "skindeep:shell_block",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "t0": "textures/blocks/block_stone",
+        "t1": "textures/blocks/block_cobblestone",
+        "t2": "textures/blocks/block_dirt",
+        "t3": "textures/blocks/block_planks",
+        "t4": "textures/blocks/block_log",
+        "t5": "textures/blocks/block_sand",
+        "t6": "textures/blocks/block_leaves",
+        "t7": "textures/blocks/block_bricks"
+      },
+      "geometry": {
+        "default": "geometry.skindeep_cube"
+      },
+      "render_controllers": [
+        "controller.render.skindeep_variant"
+      ],
+      "spawn_egg": {
+        "base_color": "#8a6ee6",
+        "overlay_color": "#d8c8ff"
+      }
+    }
+  }
+}

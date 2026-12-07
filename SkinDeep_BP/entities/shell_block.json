@@ -1,0 +1,151 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "skindeep:shell_block",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "is_experimental": false,
+      "properties": {}
+    },
+    "component_groups": {
+      "skindeep:variant0": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "skindeep:variant1": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "skindeep:variant2": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "skindeep:variant3": {
+        "minecraft:variant": {
+          "value": 3
+        }
+      },
+      "skindeep:variant4": {
+        "minecraft:variant": {
+          "value": 4
+        }
+      },
+      "skindeep:variant5": {
+        "minecraft:variant": {
+          "value": 5
+        }
+      },
+      "skindeep:variant6": {
+        "minecraft:variant": {
+          "value": 6
+        }
+      },
+      "skindeep:variant7": {
+        "minecraft:variant": {
+          "value": 7
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "skindeep_shell",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.9,
+        "height": 0.9
+      },
+      "minecraft:health": {
+        "value": 10000,
+        "max": 10000
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": false
+      },
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:scale": {
+        "value": 1.0
+      },
+      "minecraft:nameable": {
+        "always_show": false,
+        "allow_name_tag_renaming": false
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      }
+    },
+    "events": {
+      "skindeep:variant0": {
+        "add": {
+          "component_groups": [
+            "skindeep:variant0"
+          ]
+        }
+      },
+      "skindeep:variant1": {
+        "add": {
+          "component_groups": [
+            "skindeep:variant1"
+          ]
+        }
+      },
+      "skindeep:variant2": {
+        "add": {
+          "component_groups": [
+            "skindeep:variant2"
+          ]
+        }
+      },
+      "skindeep:variant3": {
+        "add": {
+          "component_groups": [
+            "skindeep:variant3"
+          ]
+        }
+      },
+      "skindeep:variant4": {
+        "add": {
+          "component_groups": [
+            "skindeep:variant4"
+          ]
+        }
+      },
+      "skindeep:variant5": {
+        "add": {
+          "component_groups": [
+            "skindeep:variant5"
+          ]
+        }
+      },
+      "skindeep:variant6": {
+        "add": {
+          "component_groups": [
+            "skindeep:variant6"
+          ]
+        }
+      },
+      "skindeep:variant7": {
+        "add": {
+          "component_groups": [
+            "skindeep:variant7"
+          ]
+        }
+      }
+    }
+  }
+}

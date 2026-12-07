@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "skindeep:shell_slime",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/skindeep/slime"
+      },
+      "geometry": {
+        "default": "geometry.skindeep_slime"
+      },
+      "animations": {
+        "wobble": "anim.skindeep.wobble"
+      },
+      "render_controllers": [
+        "controller.render.skindeep_default"
+      ],
+      "spawn_egg": {
+        "base_color": "#8a6ee6",
+        "overlay_color": "#d8c8ff"
+      },
+      "scripts": {
+        "animate": [
+          "wobble"
+        ]
+      }
+    }
+  }
+}
