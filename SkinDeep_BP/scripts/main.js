@@ -1,6 +1,6 @@
 import { world, system, CommandPermissionLevel, CustomCommandStatus } from "@minecraft/server";
 import { load, modify, clearAll, givePowerCore } from "./state.js";
-import { DISGUISE_BLOCKS, MOB_DEFS } from "./registry.js";
+import { DISGUISE_BLOCKS, MOB_DEFS, SHELL_TYPE } from "./registry.js";
 import {
     removeAllShells, removeShell, followShell, formShellOptions,
     particle, sound, actionbar, findShell, spawnShell
@@ -233,7 +233,8 @@ system.runInterval(() => {
         const state = load(player);
 
         if (!state.power) {
-            if (findShell(player, "form") || findShell(player, "wings") || findShell(player, "carry")) {
+            if (findShell(player, "form") || findShell(player, "wings") ||
+                findShell(player, "carry") || findShell(player, "ghost")) {
                 removeAllShells(player);
             }
             continue;
@@ -282,29 +283,41 @@ system.run(() => {
     } catch { /* ignore */ }
 });
 
-// Orphan cleanup: shells whose owner is gone (logout mid-transform).
+// Orphan/duplicate sweep: find EVERY Skin Deep shell by type (covers shells
+// whose tags were lost in old sessions), then remove any shell whose owner is
+// gone, plus duplicates of the same (owner, role).
+const SHELL_TYPE_IDS = new Set([
+    ...Object.values(SHELL_TYPE),
+    ...Object.values(MOB_DEFS).map(d => d.typeId)
+]);
 system.runInterval(() => {
     let players = [];
     try { players = world.getAllPlayers(); } catch { return; }
     const ids = new Set(players.map(p => p.id));
+    const keepers = new Set();
     for (const dimName of ["overworld", "nether", "the_end"]) {
-        let shells = [];
-        try {
-            shells = world.getDimension(dimName).getEntities({ tags: ["sd_owner"] });
-        } catch { continue; }
-        for (const shell of shells) {
-            let owner = null;
-            try {
-                for (const tag of shell.getTags()) {
-                    if (tag.startsWith("sd_owner:")) { owner = tag.slice(9); break; }
+        const dim = world.getDimension(dimName);
+        for (const typeId of SHELL_TYPE_IDS) {
+            let shells = [];
+            try { shells = dim.getEntities({ type: typeId }); } catch { continue; }
+            for (const shell of shells) {
+                let owner = null, role = null;
+                try {
+                    for (const tag of shell.getTags()) {
+                        if (tag.startsWith("sd_owner:")) owner = tag.slice(9);
+                        else if (tag.startsWith("sd_role:")) role = tag.slice(8);
+                    }
+                } catch { /* ignore */ }
+                const key = owner && role ? owner + "|" + role : null;
+                if (!owner || !role || !ids.has(owner) || (key && keepers.has(key))) {
+                    try { shell.remove(); } catch { /* ignore */ }
+                } else if (key) {
+                    keepers.add(key);
                 }
-            } catch { /* ignore */ }
-            if (!owner || !ids.has(owner)) {
-                try { shell.remove(); } catch { /* ignore */ }
             }
         }
     }
-}, 200);
+}, 100);
 
 // Power core re-grant for players who somehow lost theirs.
 system.runInterval(() => {

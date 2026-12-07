@@ -14,13 +14,53 @@ function ownerTag(player) {
     return `sd_owner:${player.id}`;
 }
 
-export function findShell(player, role) {
-    const tag = `sd_role:${role}`;
+function savedShellId(player, role) {
     try {
-        const list = player.dimension.getEntities({ tags: [ownerTag(player), tag] });
-        for (const e of list) return e;
+        const ids = player.getDynamicProperty("sd:shellIds");
+        if (typeof ids === "string") {
+            const map = JSON.parse(ids);
+            return map[role];
+        }
     } catch { /* ignore */ }
     return undefined;
+}
+
+function saveShellId(player, role, id) {
+    try {
+        let map = {};
+        const ids = player.getDynamicProperty("sd:shellIds");
+        if (typeof ids === "string") map = JSON.parse(ids) || {};
+        if (id) map[role] = id; else delete map[role];
+        player.setDynamicProperty("sd:shellIds", JSON.stringify(map));
+    } catch { /* ignore */ }
+}
+
+// Every live shell of (player, role), newest last. Lookup by saved entity id
+// first (robust across tag loss), then by tags.
+export function findShells(player, role) {
+    const out = [];
+    const seen = new Set();
+    const sid = savedShellId(player, role);
+    if (sid) {
+        try {
+            const e = world.getEntity(sid);
+            if (e && e.dimension && player.dimension && e.dimension.id === player.dimension.id) {
+                out.push(e); seen.add(e.id);
+            }
+        } catch { /* id no longer valid */ }
+    }
+    try {
+        const list = player.dimension.getEntities({ tags: [ownerTag(player), `sd_role:${role}`] });
+        for (const e of list) {
+            if (!seen.has(e.id)) { out.push(e); seen.add(e.id); }
+        }
+    } catch { /* ignore */ }
+    return out;
+}
+
+export function findShell(player, role) {
+    const list = findShells(player, role);
+    return list.length ? list[0] : undefined;
 }
 
 export function spawnShell(player, role, shellType, options = {}) {
@@ -35,6 +75,7 @@ export function spawnShell(player, role, shellType, options = {}) {
         entity.nameTag = "";
         entity.addTag(ownerTag(player));
         entity.addTag(`sd_role:${role}`);
+        saveShellId(player, role, entity.id);
         if (typeof options.variant === "number") {
             try { entity.triggerEvent(`skindeep:variant${options.variant}`); } catch { /* ignore */ }
         }
@@ -44,21 +85,14 @@ export function spawnShell(player, role, shellType, options = {}) {
     }
 }
 
+// Remove EVERY shell of this role (never leave duplicates behind).
 export function removeShell(player, role) {
-    const shell = findShell(player, role);
-    if (shell) {
+    const shells = findShells(player, role);
+    for (const shell of shells) {
         try { shell.remove(); } catch { /* ignore */ }
     }
-    const state = { shellIds: {} };
-    try {
-        const ids = player.getDynamicProperty("sd:shellIds");
-        if (typeof ids === "string") {
-            const map = JSON.parse(ids);
-            delete map[role];
-            player.setDynamicProperty("sd:shellIds", JSON.stringify(map));
-        }
-    } catch { /* ignore */ }
-    return state;
+    saveShellId(player, role, undefined);
+    return shells.length;
 }
 
 export function removeAllShells(player) {
@@ -66,22 +100,31 @@ export function removeAllShells(player) {
 }
 
 export function followShell(player, role, options = {}) {
-    const shell = findShell(player, role);
-    if (!shell) return;
+    const shells = findShells(player, role);
+    if (!shells.length) return;
+    if (shells.length > 1) {
+        // Safety net: never keep duplicate shells of the same role.
+        for (let i = 1; i < shells.length; i++) {
+            try { shells[i].remove(); } catch { /* ignore */ }
+        }
+    }
+    const shell = shells[0];
+    const yaw = player.rotation.y;
+    const pitch = player.rotation.x;
+    const loc = {
+        x: player.location.x + (options.offsetX || 0),
+        y: player.location.y + (options.offsetY || 0),
+        z: player.location.z + (options.offsetZ || 0)
+    };
     try {
-        const yaw = player.rotation.y;
-        const pitch = player.rotation.x;
-        const loc = {
-            x: player.location.x + (options.offsetX || 0),
-            y: player.location.y + (options.offsetY || 0),
-            z: player.location.z + (options.offsetZ || 0)
-        };
         shell.teleport(loc, {
             dimension: player.dimension,
             rotation: options.trackRotation === false ? { x: shell.rotation.x, y: shell.rotation.y }
                                                       : { x: pitch, y: yaw }
         });
-    } catch { /* shell despawned mid-tick */ }
+    } catch {
+        try { shell.teleport(loc); } catch { /* shell despawned mid-tick */ }
+    }
 }
 
 // Position for each form's shell relative to the player's feet.
