@@ -1,4 +1,4 @@
-import { world } from "@minecraft/server";
+import { world, system } from "@minecraft/server";
 import { load, modify } from "./state.js";
 import {
     MOB_DEFS, DISGUISE_BLOCKS, CARRY_DENY, BOSS_DENY,
@@ -42,7 +42,7 @@ export function transferArmOrGo(player) {
         actionbar(player, "§c[Skin Deep] Transfer needs swarm form and the power on.");
         return;
     }
-    const now = world.currentTick;
+    const now = system.currentTick;
     if (state.transferArmed && now - state.transferArmed < TRANSFER_ARM_TICKS) {
         const spot = findSafeSpot(player, TRANSFER_RANGE);
         if (!spot) {
@@ -92,7 +92,7 @@ export function transferCancel(player) {
 }
 
 export function transferExpireCheck(player, state) {
-    if (state.transferArmed && world.currentTick - state.transferArmed >= TRANSFER_ARM_TICKS) {
+    if (state.transferArmed && system.currentTick - state.transferArmed >= TRANSFER_ARM_TICKS) {
         removeShell(player, "ghost");
         state.transferArmed = 0;
     }
@@ -129,13 +129,17 @@ export function climbTick(player, state) {
     if (!wall) return;
 
     // Actual climbing: cancel gravity and drive the player up the wall face.
-    try {
-        player.applyKnockback(0, 0, 0, CLIMB_SPEED);
-    } catch {
+    // Newer runtimes: applyKnockback(VectorXZ, vertical). Older: 4-arg form.
+    let climbed = false;
+    try { player.applyKnockback({ x: 0, z: 0 }, CLIMB_SPEED); climbed = true; } catch { /* try legacy */ }
+    if (!climbed) {
+        try { player.applyKnockback(0, 0, 0, CLIMB_SPEED); climbed = true; } catch { /* legacy unavailable */ }
+    }
+    if (!climbed) {
         try { player.setVelocity({ x: vel.x * 0.2, y: CLIMB_SPEED, z: vel.z * 0.2 }); } catch { /* ignore */ }
     }
     try { player.addEffect("slow_falling", 20, { amplifier: 0, showParticles: false }); } catch { /* ignore */ }
-    if (world.currentTick % 6 === 0) {
+    if (system.currentTick % 6 === 0) {
         particle(player, "minecraft:villager_happy", {
             x: player.location.x + horiz.x, y: player.location.y + 0.5, z: player.location.z + horiz.z
         });
@@ -375,15 +379,17 @@ export function smotherTick(player, state) {
     const dist = distance(player.location, target.location);
     if (dist > 5) { smotherStop(player); return; }
     try {
-        target.applyKnockback(0, 0, 0, 0);
-    } catch { /* ignore */ }
-    if (world.currentTick % 40 === 0) {
+        target.applyKnockback({ x: 0, z: 0 }, 0);
+    } catch {
+        try { target.applyKnockback(0, 0, 0, 0); } catch { /* ignore */ }
+    }
+    if (system.currentTick % 40 === 0) {
         try {
             target.applyDamage(2, { cause: "entityAttack", damagingEntity: player });
         } catch { /* ignore */ }
         particle(player, "minecraft:smoke_particle", target.location);
     }
-    if (world.currentTick % 10 === 0) {
+    if (system.currentTick % 10 === 0) {
         actionbar(player, "§d[Skin Deep] §fSmothering… (smother again to let go)");
     }
 }
@@ -429,7 +435,7 @@ export function movementTick(player, state) {
     if (state.form === "block" || state.form === "water") {
         const vel = player.getVelocity();
         if (Math.abs(vel.x) + Math.abs(vel.z) > 0.01) {
-            try { player.applyKnockback(0, 0, 0, 0); } catch { /* ignore */ }
+            try { player.applyKnockback({ x: 0, z: 0 }, 0); } catch { /* ignore */ }
             try { player.setVelocity({ x: 0, y: vel.y, z: 0 }); } catch { /* ignore */ }
         }
         try { player.addEffect("slowness", 20, { amplifier: 6, showParticles: false }); } catch { /* ignore */ }

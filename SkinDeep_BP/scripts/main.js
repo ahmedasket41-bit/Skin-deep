@@ -150,6 +150,7 @@ onEvent(world.afterEvents, "scriptEventReceive", event => {
             else powerOn(player);
             break;
         case "skindeep:help": showHelp(player); break;
+        case "skindeep:give": givePowerCore(player); break;
     }
 });
 
