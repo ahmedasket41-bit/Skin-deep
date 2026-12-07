@@ -1,5 +1,5 @@
 {
-  "format_version": "1.21.0",
+  "format_version": "1.20.30",
   "minecraft:item": {
     "description": {
       "identifier": "skindeep:power_core",

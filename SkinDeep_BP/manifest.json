@@ -3,56 +3,56 @@
   "header": {
     "name": "Skin Deep \u2014 Bedrock Reconstruction (Behavior)",
     "description": "Faithful Bedrock reconstruction of Skin Deep 0.6.0 (Java/Fabric, by sh4de0). Voxel swarm forms, cube, block disguise, water puddle, mob morphing, boat, wall-climbing slime, transfer, carrying, angel wings. Requires the matching Resource Pack.",
-    "uuid": "3bfddda6-90b5-484b-a721-0cfb2e2fdcee",
+    "uuid": "bf9179d8-6f13-4c5e-9ef4-c30438766d2c",
     "version": [
       1,
       0,
-      1
+      2
     ],
     "min_engine_version": [
       1,
-      21,
-      0
+      20,
+      60
     ]
   },
   "modules": [
     {
       "type": "data",
-      "uuid": "66ac6754-9ec9-4394-a3a3-16f23e6c9c03",
+      "uuid": "94f4783c-d211-46b7-92da-521f64a1d859",
       "version": [
         1,
         0,
-        1
+        2
       ]
     },
     {
       "type": "script",
       "language": "javascript",
-      "uuid": "679eaa10-6732-4617-895c-d6651d406bd0",
+      "uuid": "73375989-4b71-47f8-ae5f-71b36821f5c7",
       "entry": "scripts/main.js",
       "version": [
         1,
         0,
-        1
+        2
       ]
     }
   ],
   "dependencies": [
     {
-      "uuid": "016f3f5c-c390-4165-9133-8151cc791980",
+      "uuid": "c81b0804-cf56-4f99-aaba-efc24b914e71",
       "version": [
         1,
         0,
-        0
+        2
       ]
     },
     {
       "module_name": "@minecraft/server",
-      "version": "1.14.0"
+      "version": "1.11.0"
     },
     {
       "module_name": "@minecraft/server-ui",
-      "version": "1.2.0"
+      "version": "1.1.0"
     }
   ]
 }

@@ -3,7 +3,7 @@ import { load, save, defaultState, modify } from "./state.js";
 import { SHELL_TYPE, MOB_DEFS, DISGUISE_BLOCKS } from "./registry.js";
 import {
     spawnShell, removeShell, removeAllShells, findShell,
-    particle, sound, actionbar
+    particle, sound, actionbar, chat
 } from "./shell_system.js";
 
 function clearEffects(player) {
@@ -43,6 +43,7 @@ export function powerOn(player) {
     enterSwarmVisual(player, state);
     sound(player, "mob.endermen.portal", { volume: 0.6, pitch: 1.4 });
     actionbar(player, "§d[Skin Deep] §fPower ON — you are a voxel swarm.");
+    chat(player, "§d[Skin Deep] §a✔ القدرة اشتغلت — أنت الآن سربوكس فوكسل! (Power ON)");
 }
 
 export function powerOff(player, silent) {
@@ -63,6 +64,7 @@ export function powerOff(player, silent) {
     if (!silent) {
         sound(player, "mob.endermen.portal", { volume: 0.6, pitch: 0.8 });
         actionbar(player, "§d[Skin Deep] §fPower off — human again.");
+        chat(player, "§d[Skin Deep] §eالقدرة اتقفلت — رجعت إنسان. (Power OFF)");
     }
     particle(player, "minecraft:knockback_roar_particle", player.location);
 }
@@ -87,6 +89,7 @@ export function toCube(player) {
     modify(player, s => { s.form = "cube"; });
     sound(player, "random.fizz", { volume: 0.5, pitch: 1.2 });
     actionbar(player, "§d[Skin Deep] §fCube form. Open the menu or sneak-use to unfold.");
+    chat(player, "§d[Skin Deep] §a✔ تحولت لمكعب! (Cube form)");
 }
 
 export function restoreToSwarm(player, state) {
@@ -125,6 +128,7 @@ export function toBlock(player, blockTypeId) {
     });
     sound(player, "dig.stone", { volume: 0.8 });
     actionbar(player, "§d[Skin Deep] §fDisguised as that block. You cannot move — restore from the menu or use the power again.");
+    chat(player, "§d[Skin Deep] §a✔ تنكرت كبلوك! (Block disguise)");
 }
 
 // B with a water bucket -> puddle (visual only; no world water is placed)
@@ -148,6 +152,7 @@ export function toWater(player) {
     });
     sound(player, "random.fizz", { volume: 0.7 });
     actionbar(player, "§d[Skin Deep] §fWater puddle form (visual only — no real water placed). Restore from the menu or use the power again.");
+    chat(player, "§d[Skin Deep] §a✔ تحولت لبركة ماء! (Water puddle)");
 }
 
 // Right-click a mob with power on -> morph
@@ -184,6 +189,7 @@ export function toMob(player, mobKey) {
     particle(player, "minecraft:knockback_roar_particle", player.location);
     sound(player, "mob.endermen.portal", { volume: 0.5, pitch: 1.1 });
     actionbar(player, `§d[Skin Deep] §fMorphed into ${mobKey}. Power: ${def.power || "none"}.`);
+    chat(player, `§d[Skin Deep] §a✔ تحولت إلى ${mobKey}! (Mob morph)`);
     return true;
 }
 
@@ -201,6 +207,7 @@ export function toBoat(player) {
     modify(player, s => { s.form = "boat"; });
     sound(player, "random.splash", { volume: 0.8 });
     actionbar(player, "§d[Skin Deep] §fVoxel boat. Sneak on the water to drop in as a human.");
+    chat(player, "§d[Skin Deep] §a✔ركبت القارب! (Boat form)");
 }
 
 export function leaveBoat(player, state) {

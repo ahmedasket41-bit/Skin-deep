@@ -1,7 +1,6 @@
 import { world, system } from "@minecraft/server";
-import { load, save, modify, clearAll, givePowerCore, defaultState } from "./state.js";
-import { MOB_DEFS } from "./registry.js";
-import { DISGUISE_BLOCKS } from "./registry.js";
+import { load, modify, clearAll, givePowerCore } from "./state.js";
+import { DISGUISE_BLOCKS, MOB_DEFS } from "./registry.js";
 import {
     removeAllShells, removeShell, followShell, formShellOptions,
     particle, sound, actionbar, findShell, spawnShell
@@ -19,17 +18,40 @@ import { showMainMenu, showHelp } from "./ui.js";
 
 const POWER_ITEM = "skindeep:power_core";
 
+console.warn("[SkinDeep] main.js evaluating...");
+
+// Guarded event subscription: a missing event on older runtimes must never
+// kill the whole script module.
+function onEvent(events, name, handler) {
+    try {
+        const ev = events && events[name];
+        if (ev && typeof ev.subscribe === "function") {
+            ev.subscribe(handler);
+            console.warn("[SkinDeep] subscribed: " + name);
+        } else {
+            console.warn("[SkinDeep] event unavailable: " + name);
+        }
+    } catch (e) {
+        console.warn("[SkinDeep] subscribe failed: " + name + " (" + e + ")");
+    }
+}
+
 function isPowered(player) {
     try { return !!load(player).power; } catch { return false; }
 }
 
 // ------------------------------------------------------------------ events
-world.afterEvents.itemUse.subscribe(event => {
+onEvent(world.afterEvents, "itemUse", event => {
     const player = event.source;
     if (!player || player.typeId !== "minecraft:player") return;
-    if (event.itemStack.typeId !== POWER_ITEM) return;
+    if (event.itemStack.typeId !== POWER_ITEM) {
+        // B-key equivalents while powered (water bucket -> puddle)
+        if (isPowered(player) && event.itemStack.typeId === "minecraft:water_bucket") {
+            toWater(player);
+        }
+        return;
+    }
     if (player.isSneaking) {
-        // quick toggle like pressing V
         if (isPowered(player)) powerOff(player);
         else powerOn(player);
     } else {
@@ -37,21 +59,7 @@ world.afterEvents.itemUse.subscribe(event => {
     }
 });
 
-// B key equivalents: use a block / water bucket while powered, sneaking, via
-// "use" on the held stack (itemUseOn covers blocks, itemUse covers buckets).
-world.afterEvents.itemUse.subscribe(event => {
-    const player = event.source;
-    if (!player || player.typeId !== "minecraft:player") return;
-    if (!isPowered(player)) return;
-    const id = event.itemStack.typeId;
-    if (id === "minecraft:water_bucket") {
-        toWater(player);
-    } else if (id === "minecraft:potion") {
-        // ignored
-    }
-});
-
-world.afterEvents.itemUseOn.subscribe(event => {
+onEvent(world.afterEvents, "itemUseOn", event => {
     const player = event.source;
     if (!player || player.typeId !== "minecraft:player") return;
 
@@ -68,7 +76,6 @@ world.afterEvents.itemUseOn.subscribe(event => {
 
     if (!isPowered(player)) return;
     if (!player.isSneaking) return;
-    // Sneak + use a block item with power on -> block disguise (B with block)
     const id = event.itemStack.typeId;
     if (id.startsWith("minecraft:") && !id.includes("bucket")) {
         toBlock(player, id);
@@ -76,7 +83,7 @@ world.afterEvents.itemUseOn.subscribe(event => {
 });
 
 // Right-click a mob with power on -> morph into it (original behavior).
-world.afterEvents.playerInteractWithEntity.subscribe(event => {
+onEvent(world.afterEvents, "playerInteractWithEntity", event => {
     const player = event.player;
     const target = event.target;
     if (!player || !target) return;
@@ -87,7 +94,6 @@ world.afterEvents.playerInteractWithEntity.subscribe(event => {
     if (!MOB_DEFS[mobKey]) return;
 
     if (state.form === "mob" && player.isSneaking) {
-        // Shift + right click switches to that mob (original rule)
         toMob(player, mobKey);
         return;
     }
@@ -97,7 +103,7 @@ world.afterEvents.playerInteractWithEntity.subscribe(event => {
 });
 
 // Death: return the carried block, clear all state (original: block goes back).
-world.afterEvents.entityDie.subscribe(event => {
+onEvent(world.afterEvents, "entityDie", event => {
     const dead = event.deadEntity;
     if (!dead || dead.typeId !== "minecraft:player") return;
     try {
@@ -108,20 +114,20 @@ world.afterEvents.entityDie.subscribe(event => {
     clearAll(dead);
 });
 
-// Respawn: clean state, fresh power core.
-world.afterEvents.playerSpawn.subscribe(event => {
+// Respawn: clean state, fresh power core, welcome diagnostic.
+onEvent(world.afterEvents, "playerSpawn", event => {
     const player = event.player;
     if (event.initialSpawn) {
         clearAll(player);
         givePowerCore(player);
         try {
-            player.sendMessage("§d[Skin Deep] §fScripts running. Use the §eSkin Deep Power§f item: tap = menu, sneak+tap = power ON/OFF. Fallback: /scriptevent skindeep:menu");
+            player.sendMessage("§d[Skin Deep] §f✔ السكربتات شغالة. استخدم عنصر §eSkin Deep Power§f: ضغطة = قائمة، Sneak + ضغطة = تشغيل/إيقاف. بديل: ‎/scriptevent skindeep:menu");
         } catch { /* ignore */ }
     }
 });
 
 // Left click cancels an armed transfer (original rule).
-world.afterEvents.entityHitEntity.subscribe(event => {
+onEvent(world.afterEvents, "entityHitEntity", event => {
     const damager = event.damagingEntity;
     if (!damager || damager.typeId !== "minecraft:player") return;
     const state = load(damager);
@@ -134,7 +140,7 @@ registerProtections();
 //   /scriptevent skindeep:menu   -> open the menu
 //   /scriptevent skindeep:toggle -> power on/off (V)
 //   /scriptevent skindeep:help   -> controls help
-world.afterEvents.scriptEventReceive.subscribe(event => {
+onEvent(world.afterEvents, "scriptEventReceive", event => {
     const player = event.sourceEntity;
     if (!player || player.typeId !== "minecraft:player") return;
     switch (event.id) {
@@ -149,23 +155,20 @@ world.afterEvents.scriptEventReceive.subscribe(event => {
 
 // ------------------------------------------------------------------ tick loop
 system.runInterval(() => {
-    const tick = world.currentTick;
-
-    for (const player of world.getAllPlayers()) {
+    let players = [];
+    try { players = world.getAllPlayers(); } catch { return; }
+    for (const player of players) {
         const state = load(player);
 
         if (!state.power) {
-            // recovery: shells without power must not linger
             if (findShell(player, "form") || findShell(player, "wings") || findShell(player, "carry")) {
                 removeAllShells(player);
             }
             continue;
         }
 
-        // follow the form shell with the player's position/rotation
         const formShell = findShell(player, "form");
         if (!formShell) {
-            // recovery: respawn missing shell so the player is never a bare ghost
             const def = shellForState(state);
             if (def) spawnShell(player, "form", def.type, { variant: def.variant });
         } else {
@@ -201,14 +204,17 @@ function variantOfBlock(typeId) {
 
 // ------------------------------------------------------------------ startup
 system.run(() => {
+    console.warn("[SkinDeep] startup tick OK");
     try {
-        world.sendMessage("§d[Skin Deep] §fBedrock reconstruction loaded. Use the §eSkin Deep Power§f item.");
+        world.sendMessage("§d[Skin Deep] §f✔ الحزمة اشتغلت — السكربتات تعمل. استخدم عنصر §eSkin Deep Power");
     } catch { /* ignore */ }
 });
 
 // Orphan cleanup: shells whose owner is gone (logout mid-transform).
 system.runInterval(() => {
-    const players = new Set(world.getAllPlayers().map(p => p.id));
+    let players = [];
+    try { players = world.getAllPlayers(); } catch { return; }
+    const ids = new Set(players.map(p => p.id));
     for (const dimName of ["overworld", "nether", "the_end"]) {
         let shells = [];
         try {
@@ -216,10 +222,12 @@ system.runInterval(() => {
         } catch { continue; }
         for (const shell of shells) {
             let owner = null;
-            for (const tag of shell.getTags()) {
-                if (tag.startsWith("sd_owner:")) { owner = tag.slice(9); break; }
-            }
-            if (!owner || !players.has(owner)) {
+            try {
+                for (const tag of shell.getTags()) {
+                    if (tag.startsWith("sd_owner:")) { owner = tag.slice(9); break; }
+                }
+            } catch { /* ignore */ }
+            if (!owner || !ids.has(owner)) {
                 try { shell.remove(); } catch { /* ignore */ }
             }
         }
@@ -228,7 +236,9 @@ system.runInterval(() => {
 
 // Power core re-grant for players who somehow lost theirs.
 system.runInterval(() => {
-    for (const player of world.getAllPlayers()) {
-        givePowerCore(player);
-    }
+    try {
+        for (const player of world.getAllPlayers()) givePowerCore(player);
+    } catch { /* ignore */ }
 }, 600);
+
+console.warn("[SkinDeep] main.js fully loaded");

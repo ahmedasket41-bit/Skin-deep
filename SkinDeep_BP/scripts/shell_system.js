@@ -110,6 +110,10 @@ export function sound(player, id, opts) {
     } catch { /* ignore */ }
 }
 
+export function chat(player, msg) {
+    try { player.sendMessage(msg); } catch { /* ignore */ }
+}
+
 export function actionbar(player, msg) {
     try {
         player.onScreenDisplay.setActionBar(msg);

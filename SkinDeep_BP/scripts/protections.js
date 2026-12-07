@@ -14,7 +14,13 @@ const FALL_CAUSES = new Set(["fall", "flyIntoWall"]);
 const BURST_CAUSES = new Set(["entityExplosion", "blockExplosion"]);
 
 export function registerProtections() {
-    world.beforeEvents.entityHurt.subscribe(event => {
+    let hurtEvent = null;
+    try { hurtEvent = world.beforeEvents.entityHurt; } catch { hurtEvent = null; }
+    if (!hurtEvent || typeof hurtEvent.subscribe !== "function") {
+        console.warn("[SkinDeep] entityHurt before-event unavailable; protections disabled");
+        return;
+    }
+    hurtEvent.subscribe(event => {
         const hurt = event.hurtEntity;
         if (!hurt || hurt.typeId !== "minecraft:player") return;
         let state;
