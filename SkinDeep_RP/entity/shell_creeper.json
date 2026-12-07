@@ -13,7 +13,7 @@
         "default": "geometry.creeper"
       },
       "animations": {
-        "bob": "anim.skindeep.bob",
+        "bob": "animation.skindeep.bob",
         "vanilla_move": "controller.animation.creeper.legs"
       },
       "render_controllers": [

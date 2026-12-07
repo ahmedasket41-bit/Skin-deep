@@ -13,7 +13,7 @@
         "default": "geometry.chicken"
       },
       "animations": {
-        "bob": "anim.skindeep.bob",
+        "bob": "animation.skindeep.bob",
         "vanilla_move": "controller.animation.chicken.move"
       },
       "render_controllers": [

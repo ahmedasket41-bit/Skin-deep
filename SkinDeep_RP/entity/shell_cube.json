@@ -12,7 +12,6 @@
       "geometry": {
         "default": "geometry.skindeep_cube"
       },
-      "animations": {},
       "render_controllers": [
         "controller.render.skindeep_default"
       ],

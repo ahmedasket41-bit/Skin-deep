@@ -206,7 +206,12 @@ registerProtections();
 //   /scriptevent skindeep:menu   -> open the menu
 //   /scriptevent skindeep:toggle -> power on/off (V)
 //   /scriptevent skindeep:help   -> controls help
-onEvent(world.afterEvents, "scriptEventReceive", event => {
+// In @minecraft/server 2.x scriptEventReceive lives on system.afterEvents;
+// on 1.x runtimes it was world.afterEvents. Try both.
+const scriptEvents = (system.afterEvents && system.afterEvents.scriptEventReceive)
+    ? system.afterEvents
+    : world.afterEvents;
+onEvent(scriptEvents, "scriptEventReceive", event => {
     const player = event.sourceEntity;
     if (!player || player.typeId !== "minecraft:player") return;
     switch (event.id) {

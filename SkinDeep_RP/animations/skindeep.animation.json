@@ -1,7 +1,7 @@
 {
   "format_version": "1.8.0",
   "animations": {
-    "anim.skindeep.bob": {
+    "animation.skindeep.bob": {
       "loop": true,
       "bones": {
         "root": {
@@ -13,7 +13,7 @@
         }
       }
     },
-    "anim.skindeep.slosh": {
+    "animation.skindeep.slosh": {
       "loop": true,
       "bones": {
         "puddle": {
@@ -30,7 +30,7 @@
         }
       }
     },
-    "anim.skindeep.wobble": {
+    "animation.skindeep.wobble": {
       "loop": true,
       "bones": {
         "slime": {
@@ -42,7 +42,7 @@
         }
       }
     },
-    "anim.skindeep.row": {
+    "animation.skindeep.row": {
       "loop": true,
       "bones": {
         "paddle_l": {
