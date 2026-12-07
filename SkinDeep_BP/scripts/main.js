@@ -54,6 +54,18 @@ world.afterEvents.itemUse.subscribe(event => {
 world.afterEvents.itemUseOn.subscribe(event => {
     const player = event.source;
     if (!player || player.typeId !== "minecraft:player") return;
+
+    // On touch, sneak+use while looking at a block fires itemUseOn (not itemUse).
+    if (event.itemStack.typeId === POWER_ITEM) {
+        if (player.isSneaking) {
+            if (isPowered(player)) powerOff(player);
+            else powerOn(player);
+        } else {
+            showMainMenu(player);
+        }
+        return;
+    }
+
     if (!isPowered(player)) return;
     if (!player.isSneaking) return;
     // Sneak + use a block item with power on -> block disguise (B with block)
@@ -102,6 +114,9 @@ world.afterEvents.playerSpawn.subscribe(event => {
     if (event.initialSpawn) {
         clearAll(player);
         givePowerCore(player);
+        try {
+            player.sendMessage("§d[Skin Deep] §fScripts running. Use the §eSkin Deep Power§f item: tap = menu, sneak+tap = power ON/OFF. Fallback: /scriptevent skindeep:menu");
+        } catch { /* ignore */ }
     }
 });
 
@@ -114,6 +129,23 @@ world.afterEvents.entityHitEntity.subscribe(event => {
 });
 
 registerProtections();
+
+// Chat-free fallback commands (touch-friendly):
+//   /scriptevent skindeep:menu   -> open the menu
+//   /scriptevent skindeep:toggle -> power on/off (V)
+//   /scriptevent skindeep:help   -> controls help
+world.afterEvents.scriptEventReceive.subscribe(event => {
+    const player = event.sourceEntity;
+    if (!player || player.typeId !== "minecraft:player") return;
+    switch (event.id) {
+        case "skindeep:menu": showMainMenu(player); break;
+        case "skindeep:toggle":
+            if (isPowered(player)) powerOff(player);
+            else powerOn(player);
+            break;
+        case "skindeep:help": showHelp(player); break;
+    }
+});
 
 // ------------------------------------------------------------------ tick loop
 system.runInterval(() => {
