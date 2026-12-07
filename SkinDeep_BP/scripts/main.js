@@ -20,6 +20,63 @@ const POWER_ITEM = "skindeep:power_core";
 
 console.warn("[SkinDeep] main.js evaluating...");
 
+// ------------------------------------------------------------------ chat commands
+// Real slash commands (Bedrock custom commands, namespace required):
+//   /skindeep:active_skin  -> power ON/OFF (the requested /Active_Skin)
+//   /skindeep:menu         -> open the touch menu
+//   /skindeep:give         -> re-grant the power item
+function tryRegisterCommands() {
+    try {
+        const startup = system.beforeEvents && system.beforeEvents.startup;
+        if (!startup || typeof startup.subscribe !== "function") {
+            console.warn("[SkinDeep] startup event unavailable; slash commands disabled");
+            return;
+        }
+        startup.subscribe(ev => {
+            try {
+                const reg = ev.customCommandRegistry;
+                if (!reg || typeof reg.registerCommand !== "function") {
+                    console.warn("[SkinDeep] customCommandRegistry unavailable");
+                    return;
+                }
+                const makeCmd = (name, desc, fn) => {
+                    try {
+                        reg.registerCommand({
+                            name,
+                            description: desc,
+                            permissionLevel: 0,
+                            cheatsRequired: false,
+                            optionalParameters: [],
+                            mandatoryParameters: []
+                        }, (origin) => {
+                            try {
+                                const player = origin && origin.sourceEntity;
+                                if (!player || player.typeId !== "minecraft:player") return;
+                                fn(player);
+                            } catch (e) {
+                                console.warn("[SkinDeep] command error " + name + ": " + e);
+                            }
+                        });
+                        console.warn("[SkinDeep] registered /" + name);
+                    } catch (e) {
+                        console.warn("[SkinDeep] register failed for /" + name + ": " + e);
+                    }
+                };
+                makeCmd("skindeep:active_skin", "Toggle the Skin Deep power (swarm form)",
+                    player => { if (isPowered(player)) powerOff(player); else powerOn(player); });
+                makeCmd("skindeep:menu", "Open the Skin Deep menu", player => showMainMenu(player));
+                makeCmd("skindeep:give", "Get the Skin Deep Power item", player => givePowerCore(player));
+            } catch (e) {
+                console.warn("[SkinDeep] command registration error: " + e);
+            }
+        });
+        console.warn("[SkinDeep] startup subscriber set");
+    } catch (e) {
+        console.warn("[SkinDeep] tryRegisterCommands failed: " + e);
+    }
+}
+tryRegisterCommands();
+
 // Guarded event subscription: a missing event on older runtimes must never
 // kill the whole script module.
 function onEvent(events, name, handler) {
