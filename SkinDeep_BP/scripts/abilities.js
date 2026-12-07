@@ -200,7 +200,7 @@ export function carryPickup(player) {
         return;
     }
     try {
-        const gm = player.getGameMode();
+        const gm = String(player.getGameMode()).toLowerCase();
         if (gm === "adventure" || gm === "spectator") {
             actionbar(player, "§c[Skin Deep] Your game mode forbids taking blocks here.");
             return;

@@ -2,7 +2,7 @@
 
 ## Target environment
 
-- Minecraft Bedrock **1.21.x** (manifest `min_engine_version: [1, 21, 0]`; runs on 1.21.132 and any later 1.21.x — a lower floor maximizes device compatibility while all used APIs are stable in current 1.21 releases).
+- Minecraft Bedrock **1.21.100+** (manifest `min_engine_version: [1, 21, 100]`; tested against 1.21.132). The floor was raised in v1.0.5 because custom slash commands (`/skindeep:active_skin`, `/skindeep:menu`, `/skindeep:give`) are only stable from `@minecraft/server` **2.1.0** (Minecraft 1.21.100).
 - Android touch controls: fully supported via the Power item + ActionForm menus (no keyboard needed).
 - Single-player: all features. Multiplayer: shells are server-side; each player's transformation is tracked per-player in dynamic properties.
 
@@ -10,9 +10,10 @@
 
 | API | Module | Used for |
 |-----|--------|----------|
-| `world.afterEvents.itemUse`, `itemUseOn`, `playerInteractWithEntity`, `entityDie`, `playerSpawn`, `entityHitEntity` | `@minecraft/server` 1.14.0 | controls, morphing, cleanup, transfer cancel |
-| `world.beforeEvents.entityHurt` | same | fall/explosion/projectile protections |
-| `system.runInterval`, `world.currentTick` | same | tick loops |
+| `world.afterEvents.itemUse`, `playerInteractWithBlock`, `playerInteractWithEntity`, `entityDie`, `playerSpawn`, `entityHitEntity`, `scriptEventReceive` | `@minecraft/server` 2.1.0 | controls, morphing, cleanup, transfer cancel |
+| `system.beforeEvents.startup` + `customCommandRegistry` (`CommandPermissionLevel`, `CustomCommandStatus`) | same | real slash commands `/skindeep:active_skin`, `/skindeep:menu`, `/skindeep:give` |
+| `world.beforeEvents.entityHurt` | same | fall/explosion/projectile protections — **unavailable in 2.1.0** (returns to stable only in 2.6.0); guarded at runtime, protections are skipped gracefully |
+| `system.runInterval`, `system.currentTick` | same | tick loops |
 | `player.setDynamicProperty` | same | persistent per-player transformation state |
 | `player.getBlockFromViewDirection`, `dimension.getBlock`, `block.setType` | same | transfer targeting, carry pickup/place |
 | `dimension.spawnEntity`, `entity.teleport`, `applyKnockback`, `applyDamage` | same | shell followers, climbing, smother |

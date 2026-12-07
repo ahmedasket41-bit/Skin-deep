@@ -1,4 +1,4 @@
-import { world, system } from "@minecraft/server";
+import { world, system, CommandPermissionLevel, CustomCommandStatus } from "@minecraft/server";
 import { load, modify, clearAll, givePowerCore } from "./state.js";
 import { DISGUISE_BLOCKS, MOB_DEFS } from "./registry.js";
 import {
@@ -44,10 +44,8 @@ function tryRegisterCommands() {
                         reg.registerCommand({
                             name,
                             description: desc,
-                            permissionLevel: 0,
-                            cheatsRequired: false,
-                            optionalParameters: [],
-                            mandatoryParameters: []
+                            permissionLevel: CommandPermissionLevel.Any,
+                            cheatsRequired: false
                         }, (origin) => {
                             try {
                                 const player = origin && origin.sourceEntity;
@@ -56,6 +54,7 @@ function tryRegisterCommands() {
                             } catch (e) {
                                 console.warn("[SkinDeep] command error " + name + ": " + e);
                             }
+                            return { status: CustomCommandStatus.Success };
                         });
                         console.warn("[SkinDeep] registered /" + name);
                     } catch (e) {
@@ -99,8 +98,9 @@ function isPowered(player) {
 
 // ------------------------------------------------------------------ events
 onEvent(world.afterEvents, "itemUse", event => {
-    const player = event.source;
+    const player = event.source || event.player;
     if (!player || player.typeId !== "minecraft:player") return;
+    if (!event.itemStack) return;
     if (event.itemStack.typeId !== POWER_ITEM) {
         // B-key equivalents while powered (water bucket -> puddle)
         if (isPowered(player) && event.itemStack.typeId === "minecraft:water_bucket") {
@@ -116,12 +116,21 @@ onEvent(world.afterEvents, "itemUse", event => {
     }
 });
 
-onEvent(world.afterEvents, "itemUseOn", event => {
-    const player = event.source;
+// itemUseOn was removed in @minecraft/server 2.0.0; on touch, sneak+use while
+// looking at a block fires playerInteractWithBlock (not itemUse).
+onEvent(world.afterEvents, "playerInteractWithBlock", event => {
+    const player = event.player;
     if (!player || player.typeId !== "minecraft:player") return;
+    let stack = event.itemStack;
+    if (!stack) {
+        try {
+            const eq = player.getComponent("minecraft:equippable");
+            stack = eq && eq.getEquipment("Mainhand");
+        } catch { /* ignore */ }
+    }
+    if (!stack) return;
 
-    // On touch, sneak+use while looking at a block fires itemUseOn (not itemUse).
-    if (event.itemStack.typeId === POWER_ITEM) {
+    if (stack.typeId === POWER_ITEM) {
         if (player.isSneaking) {
             if (isPowered(player)) powerOff(player);
             else powerOn(player);
@@ -133,7 +142,7 @@ onEvent(world.afterEvents, "itemUseOn", event => {
 
     if (!isPowered(player)) return;
     if (!player.isSneaking) return;
-    const id = event.itemStack.typeId;
+    const id = stack.typeId;
     if (id.startsWith("minecraft:") && !id.includes("bucket")) {
         toBlock(player, id);
     }
