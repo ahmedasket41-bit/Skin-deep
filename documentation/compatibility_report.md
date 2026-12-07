@@ -20,7 +20,7 @@
 | `dimension.createExplosion` | same | creeper power |
 | `entity.getComponent("minecraft:projectile").shoot` | same | mob projectiles (try/catch fallback: `applyImpulse`) |
 | `player.onScreenDisplay.setActionBar` | same | status/cooldown feedback |
-| `ActionFormData`, `MessageFormData` | `@minecraft/server-ui` 1.2.0 | mobile UI |
+| `ActionFormData`, `MessageFormData` | `@minecraft/server-ui` 2.0.0 | mobile UI (v1.0.6: bumped from 1.1.0 — server-ui 1.x is a peer of `@minecraft/server` 1.x and conflicts with server 2.x, which can abort script loading entirely) |
 
 No beta APIs. No player model/skin/hitbox access is attempted (impossible in stable APIs).
 
