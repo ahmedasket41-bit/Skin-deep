@@ -5,8 +5,7 @@
       "identifier": "skindeep:shell_swarm",
       "is_spawnable": false,
       "is_summonable": true,
-      "is_experimental": false,
-      "properties": {}
+      "is_experimental": false
     },
     "component_groups": {},
     "components": {

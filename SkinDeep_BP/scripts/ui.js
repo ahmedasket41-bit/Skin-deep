@@ -2,11 +2,12 @@ import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { load } from "./state.js";
 import { MOB_DEFS, DISGUISE_BLOCKS } from "./registry.js";
 import {
-    powerOn, powerOff, toCube, toBlock, toWater, restoreToSwarm
+    powerOn, powerOff, toCube, toBlock, toWater,
+    restoreToSwarm, restoreCarriedBlock
 } from "./forms.js";
 import {
     transferArmOrGo, transferCancel, toggleClimb,
-    carryPickup, carryPlace, restoreCarriedBlock,
+    carryPickup, carryPlace,
     useMobPower, smotherStart
 } from "./abilities.js";
 import { actionbar } from "./shell_system.js";
